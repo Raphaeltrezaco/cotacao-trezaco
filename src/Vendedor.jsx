@@ -155,7 +155,7 @@ export default function Vendedor() {
     let from = 0
     while (true) {
       const res = await fetch(
-        `${SURL}/rest/v1/pedidos_cotacao?order=criado_em.desc${filtroBase}&select=*,usuarios!pedidos_cotacao_vendedor_id_fkey(nome)`,
+        `${SURL}/rest/v1/pedidos_cotacao?order=criado_em.desc&status=neq.cancelado${filtroBase}&select=*,usuarios!pedidos_cotacao_vendedor_id_fkey(nome)`,
         { headers: { 'apikey': SKEY, 'Authorization': `Bearer ${SKEY}`, 'Range': `${from}-${from+999}`, 'Range-Unit': 'items' } }
       )
       const page = await res.json()

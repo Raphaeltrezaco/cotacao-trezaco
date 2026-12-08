@@ -112,7 +112,7 @@ function HistoricoSemanal() {
         let from = 0
         while (true) {
           const r1 = await fetch(
-            `${URL2}/rest/v1/pedidos_cotacao?criado_em=gte.${dataIni3m}T00:00:00-03:00&destino=eq.comprador&select=id,criado_em&order=criado_em.asc`,
+            `${URL2}/rest/v1/pedidos_cotacao?criado_em=gte.${dataIni3m}T00:00:00-03:00&destino=eq.comprador&status=neq.cancelado&select=id,criado_em&order=criado_em.asc`,
             { headers: { ...H2, 'Range': `${from}-${from+999}`, 'Range-Unit': 'items', 'Prefer': 'count=none' } }
           )
           const page = await r1.json()
@@ -270,6 +270,7 @@ export default function DashboardCompras({ email }) {
           supabase.from('pedidos_cotacao')
             .select('id,numero_pedido,numero_cotacao,criado_em,item_codigo,item_descricao,'
                   + 'classe,quantidade,unidade,filial,status,destino,vendedor_id')
+            .neq('status', 'cancelado')
             .gte('criado_em', ini.toISOString())
             .lt('criado_em', fim.toISOString())
             .order('criado_em', { ascending: true })
