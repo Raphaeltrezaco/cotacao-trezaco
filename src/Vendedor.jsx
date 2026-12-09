@@ -169,7 +169,7 @@ export default function Vendedor() {
     for (const p of lista.filter(p => p.status === 'respostas_recebidas')) {
       const resps = await fetchSupabase('respostas_cotacao', `?pedido_id=eq.${p.id}&order=preco_unitario.asc&limit=1&select=*,fornecedores(nome)`)
       if (Array.isArray(resps) && resps.length > 0) {
-        precos[p.id] = { preco: resps[0].preco_unitario, prazo: resps[0].prazo_entrega_dias, fornecedor: resps[0].fornecedores?.nome }
+        precos[p.id] = { preco: resps[0].preco_unitario, prazo: resps[0].prazo_entrega_dias, obs: resps[0].observacoes, fornecedor: resps[0].fornecedores?.nome }
       }
     }
     setPrecosPedidos(precos)
@@ -676,8 +676,9 @@ export default function Vendedor() {
                                   </div>
                                   <div style={{ fontWeight:500, fontSize:14 }}>{p.item_descricao}</div>
                                   <div style={{ fontSize:11, color:'#888780' }}>{p.quantidade} {p.unidade} · {p.filial}</div>
+                                  {melhorPreco?.obs && <div style={{ fontSize:12, marginTop:4, padding:'4px 8px', borderRadius:6, background:'#F4F3EE', color:'#444441' }}>💬 {melhorPreco.obs}</div>}
                                 </div>
-                                {melhorPreco && <div style={{ textAlign:'right', flexShrink:0 }}><div style={{ fontSize:15, fontWeight:700, color:'#1D9E75' }}>R$ {parseFloat(melhorPreco.preco).toFixed(2)}</div></div>}
+                                {melhorPreco && <div style={{ textAlign:'right', flexShrink:0 }}><div style={{ fontSize:15, fontWeight:700, color:'#1D9E75' }}>R$ {parseFloat(melhorPreco.preco).toFixed(2)}</div>{melhorPreco.prazo && <div style={{ fontSize:11, color:'#888780' }}>prazo: {melhorPreco.prazo} dias</div>}</div>}
                                 <div style={{ fontSize:16, color:'#888780' }}>›</div>
                               </div>
                             )
@@ -703,6 +704,7 @@ export default function Vendedor() {
                             {p.usuarios?.nome && <span style={{ fontWeight:500, color:'#444441' }}>{p.usuarios.nome} · </span>}
                             {p.quantidade} {p.unidade} · {p.filial} · {new Date(p.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
                           </div>
+                          {melhorPreco?.obs && <div style={{ fontSize:12, marginTop:4, padding:'4px 8px', borderRadius:6, background:'#F4F3EE', color:'#444441' }}>💬 {melhorPreco.obs}</div>}
                           {leadtimesVend[p.id] !== undefined && (
                             <div style={{ fontSize:11, marginTop:3 }}>
                               <span style={{ display:'inline-flex', alignItems:'center', gap:3, padding:'2px 7px', borderRadius:5, background: p.status==='aberto' ? '#E6F1FB' : '#E1F5EE', color: p.status==='aberto' ? '#0C447C' : '#085041', fontWeight:500 }}>
